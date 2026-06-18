@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practical Assessment - Dashboard</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #1f2937;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #059669;
+        }
+
+        .summary-box {
+            background-color: #eff6ff;
+            border-left: 5px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: #f3f4f6;
+        }
+
+        .expense-row {
+            color: #ef4444;
+        }
+        .income-row {
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Finance Tracker Dashboard</h1>
+        <p>Practical Assessment Solution</p>
+    </header>
+
+    <main class="main-container">
+        
+        <section>
+            <h2>Add Transaction</h2>
+            <br>
+            <div class="form-group">
+                <label for="description">Description:</label>
+                <input type="text" id="description" placeholder="e.g., Grocery, Salary, Utilities">
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount (KES):</label>
+                <input type="number" id="amount" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="type">Transaction Type:</label>
+                <select id="type">
+                    <option value="Income">Income (+)</option>
+                    <option value="Expense">Expense (-)</option>
+                </select>
+            </div>
+
+            <button id="addBtn">Save Transaction</button>
+        </section>
+
+        <section>
+            <div class="summary-box">
+                <h3>Current Net Balance: KES <span id="totalBalance">0</span></h3>
+            </div>
+
+            <h2>Transaction History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionList">
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <script>
+        const appName = "Finance Tracker"; 
+        let runningTotal = 0; 
+        const transactionsLog = []; 
+
+        const descriptionInput = document.getElementById('description');
+        const amountInput = document.getElementById('amount');
+        const typeSelect = document.getElementById('type');
+        const addTransactionBtn = document.getElementById('addBtn');
+        const transactionTableBody = document.getElementById('transactionList');
+        const totalBalanceDisplay = document.getElementById('totalBalance');
+
+        function updateBalanceDisplay() {
+            totalBalanceDisplay.textContent = runningTotal.toLocaleString();
+        }
+
+        function handleAddTransaction() {
+            const descValue = descriptionInput.value.trim();
+            const amountValue = parseFloat(amountInput.value);
+            const typeValue = typeSelect.value;
+
+            if (descValue === "" || isNaN(amountValue) || amountValue <= 0) {
+                alert("Please enter a valid description and positive amount.");
+                return;
+            }
+
+            const transaction = {
+                description: descValue,
+                amount: amountValue,
+                type: typeValue
+            };
+
+            if (transaction.type === "Income") {
+                runningTotal += transaction.amount;
+            } else {
+                runningTotal -= transaction.amount;
+            }
+
+            transactionsLog.push(transaction);
+
+            const newRow = document.createElement('tr');
+            
+            if (transaction.type === "Income") {
+                newRow.classList.add('income-row');
+            } else {
+                newRow.classList.add('expense-row');
+            }
+
+            newRow.innerHTML = `
+                <td>${transaction.description}</td>
+                <td>${transaction.type}</td>
+                <td>${transaction.type === "Expense" ? '-' : ''}KES ${transaction.amount.toFixed(2)}</td>
+            `;
+
+            transactionTableBody.appendChild(newRow);
+            updateBalanceDisplay();
+
+            descriptionInput.value = "";
+            amountInput.value = "";
+        }
+
+        addTransactionBtn.addEventListener('click', handleAddTransaction);
+    </script>
+</body>
+</html>
